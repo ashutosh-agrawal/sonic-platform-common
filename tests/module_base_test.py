@@ -1189,3 +1189,12 @@ class TestModuleBase:
 
             module = PlatformModule()
             assert module.is_shutdown_allowed() is allowed
+
+
+def test_get_state_db_uses_configured_socket_and_caches_connector():
+    module = ModuleBase()
+    with patch("sonic_py_common.daemon_base.db_connect") as connect:
+        first = module.get_state_db()
+        assert first is connect.return_value
+        assert module.get_state_db() is first
+        connect.assert_called_once_with("STATE_DB", use_tcp=False, authenticate=True)
